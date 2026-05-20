@@ -1,13 +1,12 @@
 import json
 import logging
-from typing import List
 
+from .api import get_instance_types
 from .models import (
-    CloudProvider,
     AllInstanceTypeObj,
+    CloudProvider,
     InstanceType,
 )
-from .api import get_instance_types 
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("instance-types")
@@ -22,18 +21,18 @@ async def get_provider_instance_types(provider: CloudProvider)-> str:
         if provider not in instance_types:
             raise ValueError(f"Provider {provider.value} not found in instance types")
         instance_type_dicts = [
-            instance_type.model_dump(exclude_none=True) 
+            instance_type.model_dump(exclude_none=True)
             for instance_type in instance_types[provider]
-        ] 
+        ]
         return json.dumps(instance_type_dicts, indent=2)
     except Exception as e:
         logger.error(f"Error getting instance types: {str(e)}")
-        raise RuntimeError(f"Failed to get instance types: {str(e)}")
-    
-def filter_instance_types(all_instance_types: AllInstanceTypeObj) -> dict[CloudProvider, List[InstanceType]]:
-    instance_types: dict[CloudProvider, List[InstanceType]]= {}
-    for it_wg in all_instance_types.all_instance_types:
-        if len(it_wg.workspace_groups) == 0:
+        raise RuntimeError(f"Failed to get instance types: {str(e)}") from e
+
+def filter_instance_types(all_instance_types: AllInstanceTypeObj) -> dict[CloudProvider, list[InstanceType]]:
+    instance_types: dict[CloudProvider, list[InstanceType]]= {}
+    for it_wg in all_instance_types.all_instance_types or []:
+        if not it_wg.workspace_groups or len(it_wg.workspace_groups) == 0:
             continue
         cloud_provider = CloudProvider(it_wg.workspace_groups[0].platform_type)
         instance_type_data = it_wg.model_dump(exclude={'workspace_groups'})
