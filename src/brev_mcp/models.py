@@ -436,7 +436,7 @@ class Workspace(BaseModel):
     spot: bool
     workspace_capabilities: list[WorkspaceCapability] = Field(alias="workspaceCapabilities")
     workspace_image_uri: str = Field(alias="workspaceImageUri")
-    verb_yaml: str = Field(None, alias="verbYaml")
+    verb_yaml: str | None = Field(None, alias="verbYaml")
     verb_build_status: VerbBuildStatus = Field(alias="verbBuildStatus")
     health_checks: list[HealthCheck] | None = Field(alias="healthCheck")
     file_objects: dict[str, FileObject] | None = Field(None, alias="fileObjects")
@@ -464,4 +464,4 @@ class ActiveOrgFile(BaseModel):
 
 class ToolModel(BaseModel):
     tool: Tool
-    call_tool: Callable[..., Awaitable[TextContent]]
+    call_tool: Callable[..., Awaitable[list[TextContent]]]

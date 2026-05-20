@@ -31,8 +31,8 @@ async def get_provider_instance_types(provider: CloudProvider)-> str:
 
 def filter_instance_types(all_instance_types: AllInstanceTypeObj) -> dict[CloudProvider, list[InstanceType]]:
     instance_types: dict[CloudProvider, list[InstanceType]]= {}
-    for it_wg in all_instance_types.all_instance_types:
-        if len(it_wg.workspace_groups) == 0:
+    for it_wg in all_instance_types.all_instance_types or []:
+        if not it_wg.workspace_groups or len(it_wg.workspace_groups) == 0:
             continue
         cloud_provider = CloudProvider(it_wg.workspace_groups[0].platform_type)
         instance_type_data = it_wg.model_dump(exclude={'workspace_groups'})

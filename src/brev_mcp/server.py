@@ -35,7 +35,7 @@ async def list_resources() -> list[Resource]:
     """List available Brev resources."""
     return [
         Resource(
-            uri=f"brev://instance-types/{provider.value}",
+            uri=AnyUrl(f"brev://instance-types/{provider.value}"),
             name=f"{provider.value} Instance Types",
             mimeType="application/json",
             description=f"Available virtual machine instance types for Brev provider {provider.value}",
@@ -52,7 +52,7 @@ async def read_resource(uri: AnyUrl) -> str:
         raise ValueError(f"Unknown resource: {uri}")
 
 
-    instance_types = await get_instance_types(provider)
+    instance_types = await get_instance_types(provider)  # type: ignore[arg-count]
     return instance_types
 
 @app.list_tools()

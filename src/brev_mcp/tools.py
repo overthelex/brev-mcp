@@ -8,7 +8,7 @@ from .models import CloudProvider, ToolModel
 from .workspace import create_provider_workspace
 
 
-async def get_instance_types_tool(args: dict[str, str]) -> TextContent:
+async def get_instance_types_tool(args: dict[str, str]) -> list[TextContent]:
     if "cloud_provider" not in args:
         raise ValueError("cloud_provider argument is required for get_instance_types tool")
 
@@ -21,7 +21,7 @@ async def get_instance_types_tool(args: dict[str, str]) -> TextContent:
         )
     ]
 
-async def create_workspace_tool(args: dict[str, str]) -> TextContent:
+async def create_workspace_tool(args: dict[str, str]) -> list[TextContent]:
     if "name" not in args or "cloud_provider" not in args or "instance_type" not in args:
         raise ValueError("missing required arguments for create_workspace tool")
 
