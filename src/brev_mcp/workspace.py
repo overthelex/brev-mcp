@@ -1,9 +1,8 @@
 import json
+
 from .api import create_workspace
-from .models import (
-    CloudProvider,
-    CreateWorkspaceRequest
-)
+from .models import CloudProvider, CreateWorkspaceRequest
+
 
 async def create_provider_workspace(name: str, cloud_provider: CloudProvider, instance_type: str) -> str:
     req = CreateWorkspaceRequest(

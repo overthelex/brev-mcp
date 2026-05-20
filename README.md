@@ -1,90 +1,98 @@
-# Brev MCP server
+# brev-mcp
 
-This is a MCP server implementation for Brev.
+MCP (Model Context Protocol) server for NVIDIA Brev GPU cloud. Manage GPU workspaces, instance types, and deployments through natural language with any MCP-compatible client.
 
-## Configuration
+> Fork of [brevdev/brev-mcp](https://github.com/brevdev/brev-mcp) with production improvements: workspace lifecycle management, connection pooling, auto token refresh, retry logic, SSE transport, and full test suite.
 
-The MCP server uses the Brev CLI's API access token and currently set org. 
+## Features
 
-Follow the [Brev documentation](https://www.brev.dev/docs/reference/brev-cli) to download the CLI and login if you haven't already.
+- **8 MCP tools** for complete workspace management
+- **Multi-transport**: stdio (default) + SSE for remote connections
+- **Auto token refresh** with file mtime monitoring
+- **Retry with backoff** on transient failures (429, 5xx)
+- **Connection pooling** via singleton httpx client
+- **9 cloud providers**: AWS, GCP, Azure, Crusoe, Lambda Labs, FluidStack, Launchpad, Akash, GCP Alpha
 
-If you want to switch your Brev org, run `brev set <org-name>`
+## Tools
 
-The CLI access token expires every hour. If you have any 403 errors, simply run `brev ls` to refresh the access token.
+| Tool | Description |
+|------|-------------|
+| `get_instance_types` | List available GPU instance types for a cloud provider |
+| `create_workspace` | Create a new workspace with specified instance type |
+| `list_workspaces` | List all workspaces in the organization |
+| `get_workspace` | Get detailed info about a specific workspace |
+| `start_workspace` | Start a stopped workspace |
+| `stop_workspace` | Stop a running workspace |
+| `reset_workspace` | Reset/restart a workspace |
+| `delete_workspace` | Permanently delete a workspace |
 
-## Quickstart
+## Quick Start
 
-### Setup repository locally
+### Prerequisites
 
-`git clone git@github.com:brevdev/brev-mcp.git`
+- [Brev CLI](https://docs.nvidia.com/brev/getting-started/overview) installed and authenticated
+- [uv](https://docs.astral.sh/uv/) package manager
+- Python 3.10+
 
-### Install uv
+### Configuration
 
-Follow the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/)
+#### Claude Code
+
+Add to your Claude Code MCP settings (`.claude/settings.json` or via `/config`):
+
+```json
+{
+  "mcpServers": {
+    "brev": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/brev-mcp", "run", "brev-mcp"]
+    }
+  }
+}
+```
 
 #### Claude Desktop
 
-On MacOS: `~/Library/Application\ Support/Claude/claude_desktop_config.json`
-On Windows: `%APPDATA%/Claude/claude_desktop_config.json`
+Add to `claude_desktop_config.json`:
 
-Add the following to your `claude_desktop_config.json`:
-
-<details>
-  <summary>Development/Unpublished Servers Configuration</summary>
-
-  ```json
+```json
+{
   "mcpServers": {
-    "brev_mcp": {
+    "brev": {
       "command": "uv",
-      "args": [
-        "--directory",
-        "<path-to-repo>",
-        "run",
-        "brev-mcp"
-      ]
+      "args": ["--directory", "/path/to/brev-mcp", "run", "brev-mcp"]
     }
   }
-  ```
-</details>
+}
+```
+
+#### SSE (Remote)
+
+```bash
+brev-mcp sse --host 0.0.0.0 --port 8080
+```
+
+Then connect your MCP client to `http://host:8080/sse`.
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `BREV_API_TOKEN` | API token (skips file-based auth) | - |
+| `BREV_ORG_ID` | Organization ID (skips file-based lookup) | - |
+| `BREV_API_URL` | API base URL | `https://brevapi.us-west-2-prod.control-plane.brev.dev/api` |
+| `BREV_API_TIMEOUT` | Request timeout in seconds | `30` |
 
 ## Development
 
-### Building and Publishing
-
-To prepare the package for distribution:
-
-1. Sync dependencies and update lockfile:
 ```bash
-uv sync
+git clone https://github.com/overthelex/brev-mcp.git
+cd brev-mcp
+uv sync --extra dev
+uv run pytest -v
+uv run ruff check src/ tests/
 ```
 
-2. Build package distributions:
-```bash
-uv build
-```
+## License
 
-This will create source and wheel distributions in the `dist/` directory.
-
-3. Publish to PyPI:
-```bash
-uv publish
-```
-
-Note: You'll need to set PyPI credentials via environment variables or command flags:
-- Token: `--token` or `UV_PUBLISH_TOKEN`
-- Or username/password: `--username`/`UV_PUBLISH_USERNAME` and `--password`/`UV_PUBLISH_PASSWORD`
-
-### Debugging
-
-Since MCP servers run over stdio, debugging can be challenging. For the best debugging
-experience, we strongly recommend using the [MCP Inspector](https://github.com/modelcontextprotocol/inspector).
-
-
-You can launch the MCP Inspector via [`npm`](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) with this command:
-
-```bash
-npx @modelcontextprotocol/inspector uv --directory /Users/tmontfort/Brev/repos/brev_mcp run brev-mcp
-```
-
-
-Upon launching, the Inspector will display a URL that you can access in your browser to begin debugging.
+Apache-2.0. See [LICENSE](LICENSE).
